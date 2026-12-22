@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NTA CBT Simulator · JEE Main Chemistry</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ COMMON NTA HEADER ============ -->
+<header class="nta-topbar">
+  <div class="nta-brand">
+    <svg class="nta-logo" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="#ffffff"/>
+      <circle cx="32" cy="32" r="25" fill="none" stroke="#0b4f8a" stroke-width="2.5"/>
+      <path d="M17 42 Q32 14 47 42" fill="none" stroke="#f7931e" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M21 36 Q32 20 43 36" fill="none" stroke="#0b4f8a" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="32" cy="25" r="3.2" fill="#138808"/>
+      <text x="32" y="52" text-anchor="middle" font-size="9" font-weight="700" fill="#0b4f8a" font-family="Arial">NTA</text>
+    </svg>
+    <div>
+      <div class="nta-title">National Testing Agency</div>
+      <div class="nta-subtitle">Computer Based Test (CBT) · Practice Simulator</div>
+    </div>
+  </div>
+  <div class="nta-top-right" id="top-right-info">
+    <span class="candidate-chip" id="top-candidate" hidden></span>
+  </div>
+</header>
+
+<!-- ============ SETUP SCREEN ============ -->
+<main id="setup-screen" class="screen">
+  <div class="setup-banner">
+    <div class="setup-banner-inner">
+      <div>
+        <div class="tag-line">JEE MAIN · CHEMISTRY QUESTION BANK</div>
+        <h1>Some Basic Concepts of Chemistry</h1>
+        <p>50 OCR-verified questions (25 Single Correct + 25 Numerical) from the supplied PDF, in the NTA CBT interface.</p>
+      </div>
+      <div class="bank-facts">
+        <div><strong>50</strong><span>Questions</span></div>
+        <div><strong>25 + 25</strong><span>MCQ + Integer</span></div>
+        <div><strong>+4 / −1</strong><span>Marking</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-grid">
+    <section class="card setup-form">
+      <div class="card-heading">1. Choose Mode</div>
+      <div class="mode-cards">
+        <label class="mode-card selected" data-mode="test">
+          <input type="radio" name="mode" value="test" checked>
+          <div class="mode-icon">📝</div>
+          <div><strong>Test Mode</strong><small>Real NTA exam feel · solutions after submit · auto-submit on timer end</small></div>
+        </label>
+        <label class="mode-card" data-mode="practice">
+          <input type="radio" name="mode" value="practice">
+          <div class="mode-icon">💡</div>
+          <div><strong>Practice Mode</strong><small>Instant answer check + step-by-step solution for every question</small></div>
+        </label>
+      </div>
+
+      <div class="card-heading">2. Candidate &amp; Paper</div>
+      <div class="form-row">
+        <label class="field">
+          <span>Candidate Name</span>
+          <input type="text" id="candidate-name" placeholder="Enter your name" value="Candidate" maxlength="40">
+        </label>
+        <label class="field">
+          <span>Question Set</span>
+          <select id="question-set">
+            <option value="all">All 50 questions (PDF order)</option>
+            <option value="mcq">Single Correct only (25)</option>
+            <option value="num">Numerical Value only (25)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card-heading">3. Custom Timer</div>
+      <div class="preset-row" id="preset-row">
+        <button type="button" class="preset" data-min="15">15 min</button>
+        <button type="button" class="preset" data-min="30">30 min</button>
+        <button type="button" class="preset active" data-min="45">45 min</button>
+        <button type="button" class="preset" data-min="60">60 min</button>
+        <button type="button" class="preset" data-min="90">90 min</button>
+        <button type="button" class="preset" data-min="180">180 min</button>
+      </div>
+      <div class="custom-timer">
+        <label class="field small"><span>Hours</span><input type="number" id="timer-hours" min="0" max="5" value="0"></label>
+        <label class="field small"><span>Minutes</span><input type="number" id="timer-minutes" min="0" max="300" value="45"></label>
+        <label class="field small"><span>Seconds</span><input type="number" id="timer-seconds" min="0" max="59" value="0"></label>
+        <label class="check-line"><input type="checkbox" id="no-timer"> No timer</label>
+      </div>
+
+      <div class="card-heading">4. Marking &amp; Options</div>
+      <div class="option-lines">
+        <label class="check-line"><input type="checkbox" id="negative-marking" checked> Apply NTA negative marking (−1 for wrong MCQ; no negative for numerical)</label>
+        <label class="check-line"><input type="checkbox" id="instant-check" checked> In Practice mode, reveal answer immediately after “Save &amp; Next”</label>
+      </div>
+
+      <div class="start-bar">
+        <button id="start-btn" class="btn btn-primary btn-lg">Start Test / Practice →</button>
+        <button id="resume-btn" class="btn btn-outline btn-lg" hidden>Resume Saved Session</button>
+      </div>
+    </section>
+
+    <aside class="card setup-guide">
+      <div class="card-heading">NTA CBT Interface · Quick Guide</div>
+      <p class="guide-note">Modelled on the official NTA / JEE Main CBT screen and National Test Abhyas instructions.</p>
+      <div class="legend-list">
+        <div><span class="legend-box answered"></span><b>Green</b> — Answered</div>
+        <div><span class="legend-box notanswered"></span><b>Red</b> — Visited, not answered</div>
+        <div><span class="legend-box notvisited"></span><b>Grey</b> — Not visited</div>
+        <div><span class="legend-box marked"></span><b>Purple</b> — Marked for review (not answered)</div>
+        <div><span class="legend-box answered-marked">✓</span><b>Purple + tick</b> — Answered &amp; marked for review (evaluated)</div>
+      </div>
+      <div class="guide-rules">
+        <b>Important rules</b>
+        <ul>
+          <li><b>Save &amp; Next</b> saves your current response and moves ahead.</li>
+          <li><b>Clear Response</b> removes the selected option / entered number.</li>
+          <li><b>Mark for Review &amp; Next</b> saves your response, flags it, and moves on. Answered &amp; marked questions <i>are</i> counted for scoring.</li>
+          <li>Timer runs continuously and auto-submits at <b>00:00:00</b>.</li>
+          <li>Keyboard: <b>1–4</b> select option, <b>Enter</b> Save &amp; Next, <b>M</b> Mark for Review, <b>C</b> Clear, <b>← / →</b> navigate.</li>
+        </ul>
+      </div>
+      <div class="source-note">Source: NTA Abhyas candidate FAQ &amp; NTA CBT information bulletin. Questions, options and answers are taken verbatim from the supplied 50-page PDF using OCR + visual verification.</div>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ EXAM SCREEN ============ -->
+<main id="exam-screen" class="screen" hidden>
+  <div class="exam-header">
+    <div class="exam-header-left">
+      <div class="exam-meta"><span id="exam-mode-label">TEST MODE</span> · JEE MAIN CBT PRACTICE</div>
+      <div class="exam-candidate" id="exam-candidate">Candidate</div>
+    </div>
+    <div class="exam-subject-tabs">
+      <span class="subject-tab active">Chemistry</span>
+    </div>
+    <div class="exam-header-right">
+      <div class="timer-box" id="timer-box">
+        <span class="timer-label">Time Left</span>
+        <span class="timer-value" id="timer-value">00:45:00</span>
+      </div>
+      <button class="btn btn-submit" id="submit-btn">Submit Test</button>
+    </div>
+  </div>
+
+  <div class="exam-toolbar">
+    <button class="tool-btn" id="instructions-btn">ℹ Instructions</button>
+    <button class="tool-btn" id="paper-btn">📄 Question Paper</button>
+    <span class="toolbar-title">Some Basic Concepts of Chemistry</span>
+    <button class="tool-btn palette-toggle" id="palette-toggle-btn">☰ Question Palette</button>
+  </div>
+
+  <div class="exam-body">
+    <!-- Question Area -->
+    <section class="question-pane">
+      <div class="question-topbar">
+        <div class="q-left">
+          <span class="q-number">Question No. <b id="q-number">1</b> <span class="q-of">of <span id="q-total">50</span></span></span>
+          <span class="q-type-badge" id="q-type">SINGLE CORRECT</span>
+        </div>
+        <div class="q-marks" id="q-marks">+4 / −1</div>
+      </div>
+
+      <div class="question-content">
+        <div class="question-text" id="question-text"></div>
+        <div class="question-image-wrap" id="question-image-wrap" hidden>
+          <img id="question-image" alt="Chemical structure from question">
+        </div>
+        <div class="source-line" id="source-line"></div>
+        <div id="answer-area"></div>
+
+        <div class="practice-feedback" id="practice-feedback" hidden></div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-review" id="review-btn">Mark for Review &amp; Next</button>
+        <button class="btn btn-clear" id="clear-btn">Clear Response</button>
+        <div class="action-spacer"></div>
+        <button class="btn btn-prev" id="prev-btn">← Previous</button>
+        <button class="btn btn-save" id="save-btn">Save &amp; Next →</button>
+      </div>
+    </section>
+
+    <!-- Palette Sidebar -->
+    <aside class="palette-pane" id="palette-pane">
+      <div class="palette-header">
+        <strong>Question Palette</strong>
+        <button class="palette-close" id="palette-close-btn" aria-label="Close palette">✕</button>
+      </div>
+      <div class="palette-counts" id="palette-counts"></div>
+      <div class="palette-grid" id="palette-grid"></div>
+      <div class="palette-legend">
+        <div class="legend-item"><span class="legend-box answered"></span> Answered <b id="cnt-answered">0</b></div>
+        <div class="legend-item"><span class="legend-box notanswered"></span> Not Answered <b id="cnt-notanswered">0</b></div>
+        <div class="legend-item"><span class="legend-box notvisited"></span> Not Visited <b id="cnt-notvisited">0</b></div>
+        <div class="legend-item"><span class="legend-box marked"></span> Marked for Review <b id="cnt-marked">0</b></div>
+        <div class="legend-item"><span class="legend-box answered-marked">✓</span> Answered &amp; Marked <b id="cnt-answered-marked">0</b></div>
+      </div>
+      <button class="btn btn-submit palette-submit" id="palette-submit-btn">Submit Test</button>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ RESULT / ANALYSIS SCREEN ============ -->
+<main id="result-screen" class="screen" hidden>
+  <div class="result-head">
+    <div>
+      <div class="tag-line">DETAILED PERFORMANCE ANALYSIS</div>
+      <h1>Test Summary</h1>
+      <p id="result-subtitle"></p>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-outline" id="print-btn">🖨 Print / Save PDF</button>
+      <button class="btn btn-outline" id="back-setup-btn">New Test</button>
+      <button class="btn btn-primary" id="retake-btn">Retake Same Paper</button>
+    </div>
+  </div>
+
+  <section class="score-cards" id="score-cards"></section>
+  <section class="breakdown-card card" id="breakdown-card"></section>
+
+  <section class="analysis-card card">
+    <div class="analysis-head">
+      <h2>Question-wise Analysis &amp; Solutions</h2>
+      <div class="filter-row" id="filter-row">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="correct">Correct</button>
+        <button class="filter" data-filter="incorrect">Incorrect</button>
+        <button class="filter" data-filter="unattempted">Unattempted</button>
+        <button class="filter" data-filter="marked">Marked</button>
+      </div>
+    </div>
+    <div id="analysis-list"></div>
+  </section>
+</main>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-backdrop" id="instructions-modal" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>General Instructions</h3><button class="modal-close" data-close="instructions-modal">✕</button></div>
+    <div class="modal-body">
+      <ol>
+        <li>Total duration is set by your custom timer. The countdown starts as soon as you click <b>Start</b> and the test auto-submits at <b>00:00:00</b>.</li>
+        <li>Marking scheme: <b>+4</b> for every correct answer; <b>−1</b> for every incorrect Single Correct answer (when negative marking is enabled); <b>0</b> for unattempted questions and Numerical Value questions.</li>
+        <li>Use the <b>Question Palette</b> to see the status of every question and jump to any question directly.</li>
+        <li><b>Save &amp; Next</b> saves your response. Selecting an option alone is not final until you save, navigate away or submit.</li>
+        <li><b>Clear Response</b> deselects your current option or clears the numerical entry.</li>
+        <li><b>Mark for Review &amp; Next</b> saves your response and flags the question. If an answer was saved, it <b>will be evaluated</b> even if you do not revisit it.</li>
+        <li>Numerical answers must be entered as integers (nearest integer as asked in the question).</li>
+      </ol>
+      <div class="modal-legend">
+        <span><i class="legend-box answered"></i> Answered</span>
+        <span><i class="legend-box notanswered"></i> Not Answered</span>
+        <span><i class="legend-box notvisited"></i> Not Visited</span>
+        <span><i class="legend-box marked"></i> Marked for Review</span>
+        <span><i class="legend-box answered-marked">✓</i> Answered &amp; Marked for Review</span>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-primary" data-close="instructions-modal">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="paper-modal" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head"><h3>Question Paper · All Questions</h3><button class="modal-close" data-close="paper-modal">✕</button></div>
+    <div class="modal-body" id="paper-list"></div>
+    <div class="modal-foot"><button class="btn btn-primary" data-close="paper-modal">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3>Submit Confirmation</h3><button class="modal-close" data-close="confirm-modal">✕</button></div>
+    <div class="modal-body" id="confirm-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close="confirm-modal">Continue Test</button>
+      <button class="btn btn-submit" id="confirm-submit-btn">Yes, Submit</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
